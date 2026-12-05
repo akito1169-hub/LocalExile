@@ -1939,6 +1939,7 @@ public static partial class Game
         await SendPlayerStatSnapshot(player, () =>
         {
             var skills = PlayerSkills(player);
+            if (player.ClientSkillIds.SetEquals(skills.Select(s => s.Id)) && DeferMomentumChannelSkills(player)) return [];
             gone = player.ClientSkillIds.Except(skills.Select(s => s.Id)).Order().ToList();
             added = skills.Select(s => s.Id).Where(id => !player.ClientSkillIds.Contains(id)).ToList();
             player.ClientSkillIds = [.. skills.Select(s => s.Id)];
