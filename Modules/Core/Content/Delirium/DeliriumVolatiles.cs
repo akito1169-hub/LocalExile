@@ -827,29 +827,36 @@ public static class DeliriumVolatiles
             ],
             $"0x01b1 AfflictionVolatile 0x{core.Id:x} detonates");
 
-        // Only the fuse and movement clocks cross a reload. Resolve the attack from the surviving actor.
-        if (cm.Variety is { } variety)
+        try
         {
-            var instance = player.Instance;
-            var (attack, radius) = BuildVolatileAttack(player, variety, cm.Level);
-            foreach (var member in AliveClients(player).ToArray())
+            // Only the fuse and movement clocks cross a reload. Resolve the attack from the surviving actor.
+            if (cm.Variety is { } variety)
             {
-                try
+                var instance = player.Instance;
+                var (attack, radius) = BuildVolatileAttack(player, variety, cm.Level);
+                foreach (var member in AliveClients(player).ToArray())
                 {
-                    await MonsterDetachedAreaHit(member, core.Id, cm, attack, at, radius, cm.NextSequence(),
-                        () => CurrentGameWork && ReferenceEquals(member.Instance, instance) && !member.Closed && !member.LeavingArea);
-                }
-                // Cancellations too: the core's removal below must still run.
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"[delirium] volatile 0x{core.Id:x} blast on {Program.CharacterName(member)} failed: {ServerLog.Describe(ex)}");
+                    try
+                    {
+                        await MonsterDetachedAreaHit(member, core.Id, cm, attack, at, radius, cm.NextSequence(),
+                            () => CurrentGameWork && ReferenceEquals(member.Instance, instance)
+                                && !member.Closed && !member.LeavingArea);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        Console.WriteLine($"[delirium] volatile 0x{core.Id:x} blast on "
+                            + $"{Program.CharacterName(member)} failed: {ServerLog.Describe(ex)}");
+                    }
                 }
             }
         }
-
-        RemoveEntity(player, core.Id);
-        RemoveAfterDelay(player, core.Id, 0.75, $"0x02bd AfflictionVolatile 0x{core.Id:x} removed after detonation");
-        lock (state) state.Volatiles.Cores.Remove(core);
+        finally
+        {
+            RemoveEntity(player, core.Id);
+            RemoveAfterDelay(player, core.Id, 0.75,
+                $"0x02bd AfflictionVolatile 0x{core.Id:x} removed after detonation");
+            lock (state) state.Volatiles.Cores.Remove(core);
+        }
     }
 
     /// <summary>Removes all remaining pods, ambient doodads, and volatile cores when the Delirium Mirror encounter ends.</summary>
