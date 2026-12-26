@@ -259,6 +259,7 @@ public static partial class Game
                 body.Dead = true;
                 BeginPortTransition(player, id, body);
                 CleanupDeadMonsterLocked(player.Area, id, body);
+                EndDot(player, id, ref body.Poisons.Buff, body.Poisons.BuffSource);
                 // Here, not in the queued kill: the corpse may have left the area by then (VaalSouls.cs).
                 CollectVaalSoulAtDeathLocked(LifeShareKillOwner(player, body), body);
                 body.LifeShareKillPending = true;
