@@ -173,7 +173,9 @@ public static partial class Game
     {
         present = area.Monsters.TryGetValue(parent.Id, out var held) && ReferenceEquals(held, parent.Monster)
             || area.DormantRoster.TryGetValue(parent.Id, out held) && ReferenceEquals(held, parent.Monster);
-        return present ? parent.DiesWithParent && (parent.Monster.Dead || parent.Monster.Life == 0) : parent.DiesWhenDeleted;
+        return present
+            ? parent.DiesWithParent && (parent.Monster.Dead || parent.Monster.Life == 0)
+            : parent.DiesWhenDeleted;
     }
 
     static void RemoveBuriedSummon(GameArea area, InstanceWorld? world, Player? player, uint id, SpawnedMonster child)
@@ -243,10 +245,12 @@ public static partial class Game
                 // As a hit (ApplyMonsterHitCoreLocked): a summoner that cannot be damaged (a Divine shrine's aura) pays
                 // nothing, then or later.
                 if (body.Effects.BaseCannotBeDamaged) continue;
-                int loss = (int)Math.Clamp(Math.Ceiling((double)body.MaxLife * share.Permyriad / 10_000.0), 1, int.MaxValue);
+                int loss = (int)Math.Clamp(
+                    Math.Ceiling((double)body.MaxLife * share.Permyriad / 10_000.0), 1, int.MaxValue);
                 uint before = body.Life;
                 // Not a hit: no mitigation and no energy shield, but what keeps a monster alive still does.
-                (body.Life, bool stageStarts) = TakeAreaDamageLocked(player.Area, body, loss, ProjectileWorldTime(player));
+                (body.Life, bool stageStarts) =
+                    TakeAreaDamageLocked(player.Area, body, loss, ProjectileWorldTime(player));
                 if (body.Kit.Count > 0) BossKits.TakeDamage(body, (long)before - body.Life);
                 if (stageStarts) CommitBossStage(player, id, body, ProjectileWorldTime(player));
                 if (body.ThresholdReached) QueueShareThreshold(player, id, body);
@@ -284,8 +288,10 @@ public static partial class Game
             owner.KillShares.Enqueue(async p =>
             {
                 if (!ReferenceEquals(kill.Owner, p)) return;
-                // Gone, or a Hardcore death since it was queued: the runner's next tick queues it for someone else, if anyone.
-                if (!Here(p) || HardcoreProgressBlocked(p) && LifeShareKillOwner(p, kill.Body) != p) { kill.Owner = null; return; }
+                // Gone, or a Hardcore death since it was queued: the runner's next tick queues it
+                // for someone else, if anyone.
+                if (!Here(p) || HardcoreProgressBlocked(p)
+                    && LifeShareKillOwner(p, kill.Body) != p) { kill.Owner = null; return; }
                 using (ProjectileMutation(p, advance: false))
                 {
                     // The body's flag, too: after a reload the new module's roster lists the kill again.
@@ -302,8 +308,8 @@ public static partial class Game
     // quests (MonsterKilledBy). Another player still loading into the area is passed over too, as in SharedKills.
     static Player LifeShareKillOwner(Player runner, SpawnedMonster body)
     {
-        bool Can(Player p) => !p.Closed && !p.LeavingArea && ReferenceEquals(p.Area, runner.Area) && !HardcoreProgressBlocked(p)
-            && (p == runner || p.Connection.PlayerSent);
+        bool Can(Player p) => !p.Closed && !p.LeavingArea && ReferenceEquals(p.Area, runner.Area)
+            && !HardcoreProgressBlocked(p) && (p == runner || p.Connection.PlayerSent);
         if (body.LastHitBy is { } by && Can(by)) return by;
         IEnumerable<Player> others = runner.Instance?.PlayersExcept(runner.Id) ?? [];
         return others.Prepend(runner).Where(Can).OrderByDescending(p => p.PlayerLife > 0).FirstOrDefault() ?? runner;

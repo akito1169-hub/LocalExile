@@ -413,7 +413,8 @@ public static partial class Game
     static async Task MonsterAiUpkeep(Player player)
     {
         var roster = Roster(player.Area);
-        if (Math.Min(roster.NextExpiry, roster.DormantNextExpiry) <= AreaTime(player)) await ExpireSummonedMonsters(player);
+        if (Math.Min(roster.NextExpiry, roster.DormantNextExpiry) <= AreaTime(player))
+            await ExpireSummonedMonsters(player);
         await TickMercenaryWitheringStep(player);
         if (IsMonsterRunner(player)) TickMercenaryOfferings(player.Area, AreaTime(player));
         MonsterSkills.TickHostileFlameLinks(player);

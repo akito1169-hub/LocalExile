@@ -624,7 +624,8 @@ public static class BossKits
             }
             bool isBarrage = BossMoves.IsBarrage(catalog, effect, level);
             if (TowerPair.EmpowerSkill(variety, effect) || TowerProjectiles(variety, effect)
-                || TowerLevitation(variety, effect) || TowerWallHook(variety, effect) || AhuatotliBloodMeteors(variety, effect)
+                || TowerLevitation(variety, effect) || TowerWallHook(variety, effect)
+                || AhuatotliBloodMeteors(variety, effect)
                 || variety.Row == TowerPair.Bazur && effect is 6710 or 6712
                 || StrandBladeFlurry(variety, effect) || CellsGhostBrutus(variety, effect) || JeineiCloneArrows.Handles(variety, effect))
             {

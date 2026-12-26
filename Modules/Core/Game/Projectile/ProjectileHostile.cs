@@ -137,7 +137,8 @@ public static partial class Game
             {
                 double radius = SkillArea.Radius((int)Math.Round(groundK.ArtCells), Get, spell: true);
                 a = a with { Ground = new("Fire", variation, new Dictionary<uint, int>
-                    { [Stat.BaseFireDamageTakenPerMinute] = MonsterSkills.MonsterGroundDamage(player, m, damage, DamageType.Fire) },
+                    { [Stat.BaseFireDamageTakenPerMinute] =
+                        MonsterSkills.MonsterGroundDamage(player, m, damage, DamageType.Fire) },
                     radius, duration / 1000d) };
             }
         }
@@ -429,11 +430,15 @@ public static partial class Game
             // min(per bounce, all bounces - consumed) from the two max-travel stats
             // (Agents/docs/re/projectiles/continuation-and-memory.md §9), so they are cells here as they are.
             // Only shots with the terrain-only flag and a per-bounce distance take it: the others stay as before.
-            int bounceX = EffectStat(Stat.ProjectilesBounceRandomlyOnCollisionXTimes) + SkillStat(Stat.ProjectilesBounceRandomlyOnCollisionXTimes);
-            int bounceLeg = EffectStat(Stat.ProjectilesBounceMaxTravelDistancePerBounce) + SkillStat(Stat.ProjectilesBounceMaxTravelDistancePerBounce);
-            int bounceAll = EffectStat(Stat.ProjectilesBounceMaxTravelDistanceAllBounces) + SkillStat(Stat.ProjectilesBounceMaxTravelDistanceAllBounces);
+            int bounceX = EffectStat(Stat.ProjectilesBounceRandomlyOnCollisionXTimes)
+                + SkillStat(Stat.ProjectilesBounceRandomlyOnCollisionXTimes);
+            int bounceLeg = EffectStat(Stat.ProjectilesBounceMaxTravelDistancePerBounce)
+                + SkillStat(Stat.ProjectilesBounceMaxTravelDistancePerBounce);
+            int bounceAll = EffectStat(Stat.ProjectilesBounceMaxTravelDistanceAllBounces)
+                + SkillStat(Stat.ProjectilesBounceMaxTravelDistanceAllBounces);
             bool bounceRandomly = bounceX > 0 && bounceLeg > 0
-                && EffectStat(Stat.ProjectilesBounceRandomlyTerrainOnly) + SkillStat(Stat.ProjectilesBounceRandomlyTerrainOnly) != 0;
+                && EffectStat(Stat.ProjectilesBounceRandomlyTerrainOnly)
+                + SkillStat(Stat.ProjectilesBounceRandomlyTerrainOnly) != 0;
             profile = profile with
             {
                 Chain = Math.Clamp(EffectStat(Stat.NumberOfChains) + SkillStat(Stat.NumberOfChains), 0, 256),
@@ -1363,8 +1368,8 @@ public static partial class Game
         // the duration scales with the final count, and it is spread over the gaps between the shots.
         double step = sweep / (basis - 1);
         double duration = span / 1000d * count / basis;
-        // Chosen here: every shot keeps the first shot's origin and aim, even if the monster has moved on since, and every
-        // spiral ends with its caster's death. The tables say the latter for 1242 and 1245
+        // Chosen here: every shot keeps the first shot's origin and aim, even if the monster has moved on since,
+        // and every spiral ends with its caster's death. The tables say the latter for 1242 and 1245
         // (projectile_spiral_end_on_death), not for Igna's 3368.
         (int X, int Y)? origin = null; // set by the first shot that leaves
         ProjectileUse? captured = null;
@@ -1423,7 +1428,8 @@ public static partial class Game
     }
 
     // Who takes a release the area's clock held, of those in the area for whom `holds` is true: the player it was aimed
-    // at, else another. With others in the instance the taker must also be able to be hit (StagedAttack.Eligible). Alone,
+    // at, else another. With others in the instance the taker must also be able to be hit (StagedAttack.Eligible).
+    // Alone,
     // `holds` decides by itself: one that asks for a current action drops the release of the dead.
     static Player? HeldReleaseViewer(Player target, InstanceState? instance, GameArea area, Func<Player, bool> holds)
     {

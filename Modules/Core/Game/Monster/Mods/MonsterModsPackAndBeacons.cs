@@ -369,11 +369,14 @@ public static partial class Game
                 {
                     await ArenaHazards.Hit(peer, blast.SourceId, blast.Source, blast.Attack,
                         at => Dist(at, blast.At) <= blast.Radius,
-                        () => CurrentGameWork && !peer.Closed && !peer.LeavingArea && ReferenceEquals(peer.Instance, blast.Instance));
+                        () => CurrentGameWork && !peer.Closed && !peer.LeavingArea
+                            && ReferenceEquals(peer.Instance, blast.Instance));
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    Console.WriteLine($"[monsters] beacon death blast 0x{blast.SourceId:x} on {Program.CharacterName(peer)} failed: {ServerLog.Describe(ex)}");
+                    Console.WriteLine(
+                        $"[monsters] beacon death blast 0x{blast.SourceId:x} on {Program.CharacterName(peer)}" +
+                        $" failed: {ServerLog.Describe(ex)}");
                 }
             }
         }

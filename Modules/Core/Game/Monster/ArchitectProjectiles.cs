@@ -71,7 +71,8 @@ internal static class ArchitectProjectiles
     // UseSkillOnceDaemon that grants only its nova. Emit it from the marker,
     // independently of the summoner's current action, without another visible
     // actor.
-    internal static void Spark(Player player, uint id, SpawnedMonster monster, (int X, int Y) at, ushort sequence, int effect)
+    internal static void Spark(Player player, uint id, SpawnedMonster monster, (int X, int Y) at,
+        ushort sequence, int effect)
     {
         var pair = SparkPair(effect);
         if (pair is null) return;
@@ -94,7 +95,8 @@ internal static class ArchitectProjectiles
         var attack = (mods.Ids.Count > 0
             ? BossKits.ScaleOwnedKit([new MonsterKitSkill(effect, raw, 0)], mods, monster.Level)[0].Attack
             : BossKits.ApplyNativeConversion(raw, monster.Level));
-        Launch(player, id, monster, attack, attack.Projectile!, monster.ActionGeneration, (at.X + 150, at.Y), sequence, at,
+        Launch(player, id, monster, attack, attack.Projectile!, monster.ActionGeneration,
+            (at.X + 150, at.Y), sequence, at,
             use => use with { Profile = use.Profile with
             {
                 Legs = i => new SparkLegs(sequence, i, id, life, variation, use.Profile.Speed),

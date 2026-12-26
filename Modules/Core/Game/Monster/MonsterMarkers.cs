@@ -242,7 +242,8 @@ public static partial class Game
             if (SparkPair(marker.Effect) is not null && pending.Sequence is ushort sequence)
             {
                 if (ReferenceEquals(player.Area, area) && MarkerOwnerPresent(area, marker))
-                    ArchitectProjectiles.Spark(player, marker.Owner, marker.Monster, marker.At, sequence, marker.Effect);
+                    ArchitectProjectiles.Spark(player, marker.Owner, marker.Monster, marker.At,
+                        sequence, marker.Effect);
                 continue;
             }
             await Task.WhenAll(peers.Select(peer => StrikeMarker(peer, area, pending)));

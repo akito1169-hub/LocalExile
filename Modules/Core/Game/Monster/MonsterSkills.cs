@@ -1485,7 +1485,8 @@ public static partial class MonsterSkills
     /// <summary>The Unstable Aberrations (MonsterVarieties 1225) that a leap slam with
     /// <c>leap_slam_spawn_X_zombies_on_impact</c> brings where it lands. The client's tables name no limit on them;
     /// the ceiling is our own safety value, and past it the oldest make room.</summary>
-    static async Task SummonLeapSlamZombies(Player player, uint id, SpawnedMonster monster, int effect, (int X, int Y) at)
+    static async Task SummonLeapSlamZombies(Player player, uint id, SpawnedMonster monster, int effect,
+        (int X, int Y) at)
     {
         int zombies = NativeMonsterStat(NativeMonsterSkillStats(SkillsFor(player), effect, monster.Level),
             Stat.LeapSlamSpawnXZombiesOnImpact);
@@ -1493,7 +1494,8 @@ public static partial class MonsterSkills
             await MonsterSummon(player, id, monster, new SkillCatalog.MonsterSummonInfo(1225,
                 Math.Min(zombies, UnstableAberrationCeiling), 0, NoRewards: true, 0, 0)
             {
-                // Our value: buried bodies do not block each other, so without a ring they all stack; 0 is the usual 20 cells.
+                // Our value: buried bodies do not block each other, so without a ring they all stack;
+                // 0 is the usual 20 cells.
                 PlacementRadiusPercent = 0,
                 Limit = UnstableAberrationCeiling, DiesWithParent = true, DiesWhenParentDeleted = true,
             }, at);

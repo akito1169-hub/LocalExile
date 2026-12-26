@@ -1099,7 +1099,9 @@ public static class MonsterKits
                     try { await AddPlayerDebuff(peer, curse.BuffRow, id, curseStats, curse.Seconds); }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
-                        Console.WriteLine($"[monsters] on-death curse 0x{id:x} on {CharacterName(peer)} failed: {ServerLog.Describe(ex)}");
+                        Console.WriteLine(
+                            $"[monsters] on-death curse 0x{id:x} on {CharacterName(peer)}" +
+                            $" failed: {ServerLog.Describe(ex)}");
                     }
                 }
                 continue;
@@ -1131,10 +1133,16 @@ public static class MonsterKits
                     foreach (var peer in player.Frames.Players())
                         if (Still() && ReferenceEquals(peer.Instance, instance) && !peer.Closed && !peer.LeavingArea)
                         {
-                            try { await LeaveSkillGround(peer, id, attack with { Ground = cloud with { Radius = scaledRadius } }, at); }
+                            try
+                            {
+                                await LeaveSkillGround(peer, id,
+                                    attack with { Ground = cloud with { Radius = scaledRadius } }, at);
+                            }
                             catch (Exception ex) when (ex is not OperationCanceledException)
                             {
-                                Console.WriteLine($"[monsters] on-death cloud 0x{id:x} for {CharacterName(peer)} failed: {ServerLog.Describe(ex)}");
+                                Console.WriteLine(
+                                    $"[monsters] on-death cloud 0x{id:x} for {CharacterName(peer)}" +
+                                    $" failed: {ServerLog.Describe(ex)}");
                             }
                         }
                     continue;

@@ -29,10 +29,12 @@ public static partial class Game
         bool isFire = attack.Effect == AhuatotliFireBloodMeteors;
         if (!isSpawn && !isFire) return;
 
-        // Get the skill's count from its own stat (number_of_blood_meteors_to_create or number_of_blood_meteors_to_fire)
+        // Get the skill's count from its own stat
+        // (number_of_blood_meteors_to_create or number_of_blood_meteors_to_fire)
         var skill = GolemData.Skill(SkillsFor(player),
             isSpawn ? AhuatotliSpawnBloodMeteors : AhuatotliFireBloodMeteors, boss.Level).Stats;
-        int count = skill.GetValueOrDefault(isSpawn ? Stat.NumberOfBloodMeteorsToCreate : Stat.NumberOfBloodMeteorsToFire);
+        int count = skill.GetValueOrDefault(
+            isSpawn ? Stat.NumberOfBloodMeteorsToCreate : Stat.NumberOfBloodMeteorsToFire);
 
         if (count <= 0) return;
         // As the spirals: added projectiles join the total once (the kit's shot holds the permanent ones), and each
@@ -55,7 +57,8 @@ public static partial class Game
             BookMeteors();
             return InstanceProtocol.ActionStarted(id, from.X, from.Y, aim.X, aim.Y,
                 attack.SkillId, sequence, player.MonsterOrderFlags);
-        }, $"0x01ab monster 0x{id:x} ({boss.Label}) uses blood meteor skill 0x{attack.SkillId:x4}, {attack.Seconds:0.00} s");
+        }, $"0x01ab monster 0x{id:x} ({boss.Label}) uses blood meteor skill 0x{attack.SkillId:x4}" +
+            $", {attack.Seconds:0.00} s");
 
         void BookMeteors()
         {

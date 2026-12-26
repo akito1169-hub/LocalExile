@@ -143,7 +143,9 @@ public static partial class Game
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
-                        Console.WriteLine($"[monsters] Martyr death explosion 0x{blast.SourceId:x} on {Program.CharacterName(member)} failed: {ServerLog.Describe(ex)}");
+                        Console.WriteLine(
+                            $"[monsters] Martyr death explosion 0x{blast.SourceId:x}" +
+                            $" on {Program.CharacterName(member)} failed: {ServerLog.Describe(ex)}");
                     }
                 }
             }

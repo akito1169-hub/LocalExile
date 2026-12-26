@@ -4775,7 +4775,8 @@ public static partial class Game
                 await SetMonsterStateAsync(player, id, m, MonsterNativeCombatCues.BoulderState, 0);
                 if (!MonsterActionCurrent(player, id, m, action)) return false;
             }
-            if (a.Effect == IgnaVaalFireball || a.Effect == IncaMinionProjectileSpiral || a.Effect == IncaMinionProjectileSpiral2)
+            if (a.Effect == IgnaVaalFireball || a.Effect == IncaMinionProjectileSpiral
+                || a.Effect == IncaMinionProjectileSpiral2)
             {
                 LaunchMonsterFireballSpiral(player, id, m, a, projectile, action, beamAim, seq);
                 return false;
@@ -5459,7 +5460,8 @@ public static partial class Game
             bool hurricane = IsIncursionHurricane(member.Row);
             bool healing = member.Row == 2634 && m.Variety?.GrantedEffects?.Contains(ArchitectTotems) == true;
             SpawnedMonster? summonBody = null;
-            uint spawnedId = await SpawnPackMonster(0, player, member, m.Level, MonsterRarity.Normal, spot.X, spot.Y, alone: true,
+            uint spawnedId = await SpawnPackMonster(0, player, member, m.Level, MonsterRarity.Normal,
+                spot.X, spot.Y, alone: true,
                 placement: (exactAim || summon.Count > 1 && summon.PlacementRadiusPercent.HasValue)
                     && player.Layout.WalkableFor(spot.X, spot.Y, 0) && !player.Barrier.Contains(spot)
                     ? MonsterPlacement.Established : MonsterPlacement.Proposed,
@@ -6065,7 +6067,8 @@ public static partial class Game
             // the SyndicateContacts precedent clip.Contacts[i].Ms / clip.LengthMs); evenly spaced only when the clip
             // names fewer contacts than three.
             double fraction = clip?.ContactFractionAt(hit)
-                ?? (clip is { LengthMs: > 0 } cl && cl.Contacts?.Count > hit ? (double?)Math.Clamp((double)cl.Contacts[hit].Ms / cl.LengthMs, 0, 1) : null)
+                ?? (clip is { LengthMs: > 0 } cl && cl.Contacts?.Count > hit
+                    ? (double?)Math.Clamp((double)cl.Contacts[hit].Ms / cl.LengthMs, 0, 1) : null)
                 ?? (hit == 0 ? clip?.ContactFraction : null)
                 ?? previous + (1 - previous) / (3 - hit);
             previous = fraction;

@@ -27,7 +27,8 @@ public static partial class Game
     internal static int? SparkSummonOf(MonsterCatalog.Variety? variety, int delayed)
     {
         foreach (var pair in DelayedSparkPairs)
-            if (pair.Delayed == delayed && pair.Summon != delayed && variety?.GrantedEffects?.Contains(pair.Summon) == true)
+            if (pair.Delayed == delayed && pair.Summon != delayed
+                && variety?.GrantedEffects?.Contains(pair.Summon) == true)
                 return pair.Summon;
         return null;
     }
@@ -64,7 +65,8 @@ public static partial class Game
                         await PlaceMonsterMarker(viewer, id, monster, cast with { Effect = summon },
                             new(delay, null, null, 0, false), aim, sequence: sequence);
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException) { LogSparkNovaFailure(player, id, ex); }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                { LogSparkNovaFailure(player, id, ex); }
             });
         }
         catch (Exception ex) when (ex is not OperationCanceledException) { LogSparkNovaFailure(player, id, ex); }
