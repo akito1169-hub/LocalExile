@@ -819,20 +819,23 @@ public static class DeliriumVolatiles
         cm.ActionGeneration++;
         cm.Walk.Teleport(at.X, at.Y, now);
 
-        await SendWorldRecords(player, core.Id,
-            () => [
-                InstanceProtocol.ActionEnded(core.Id),
-                InstanceEntities.StatsUpdate(core.Id, [(Stat.HideMiniLifeBar, 1)]),
-                InstanceProtocol.LifeUpdate(core.Id, 0),
-            ],
-            $"0x01b1 AfflictionVolatile 0x{core.Id:x} detonates");
+        // The runner can leave during either await: the blast and the cleanup belong to where the core stood.
+        var area = player.Area;
+        var instance = player.Instance;
 
         try
         {
+            await SendWorldRecords(player, core.Id,
+                () => [
+                    InstanceProtocol.ActionEnded(core.Id),
+                    InstanceEntities.StatsUpdate(core.Id, [(Stat.HideMiniLifeBar, 1)]),
+                    InstanceProtocol.LifeUpdate(core.Id, 0),
+                ],
+                $"0x01b1 AfflictionVolatile 0x{core.Id:x} detonates");
+
             // Only the fuse and movement clocks cross a reload. Resolve the attack from the surviving actor.
             if (cm.Variety is { } variety)
             {
-                var instance = player.Instance;
                 var (attack, radius) = BuildVolatileAttack(player, variety, cm.Level);
                 foreach (var member in AliveClients(player).ToArray())
                 {
@@ -852,10 +855,20 @@ public static class DeliriumVolatiles
         }
         finally
         {
-            RemoveEntity(player, core.Id);
-            RemoveAfterDelay(player, core.Id, 0.75,
-                $"0x02bd AfflictionVolatile 0x{core.Id:x} removed after detonation");
-            lock (state) state.Volatiles.Cores.Remove(core);
+            try
+            {
+                if (ReferenceEquals(player.Area, area) && ReferenceEquals(player.Instance, instance))
+                {
+                    if (area.Monsters.TryGetValue(core.Id, out var held) && ReferenceEquals(held, cm))
+                        RemoveEntity(player, core.Id);
+                    RemoveAfterDelay(player, core.Id, 0.75,
+                        $"0x02bd AfflictionVolatile 0x{core.Id:x} removed after detonation");
+                }
+            }
+            finally
+            {
+                lock (state) state.Volatiles.Cores.Remove(core);
+            }
         }
     }
 

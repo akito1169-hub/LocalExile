@@ -149,7 +149,8 @@ internal static class ArchitectProjectiles
             var player = session.Player;
             if (contact.Target.Id != player.Id || contact.Projectile.Use.TargetPierce?.Invoke(contact.Target) == true)
                 return HostileHit(session, contact, shot);
-            if (InGracePeriod(player)) return ProjectileHitResult.Miss;
+            // A paused or immune player is passed through, not counted as the flight's one victim.
+            if (InGracePeriod(player) || player.Paused || player.Immune) return ProjectileHitResult.Miss;
             if (earliest is null || contact.At < earliest.At || contact.At == earliest.At && player.Id < earliest.Target.Id)
             {
                 earliest = contact;
